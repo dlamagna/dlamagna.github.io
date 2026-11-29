@@ -2,7 +2,8 @@
 //
 // Add ONE line to the <head> of a project page (synchronous, so the saved theme is applied before first paint):
 //   <script src="https://dlamagna.github.io/assets/js/chrome.js" data-project="AgenTraffic"></script>
-// Optional attributes: data-project-url="/agentraffic/", data-header="off", data-footer="off".
+// Optional attributes: data-project-url="/agentraffic/", data-header="off", data-footer="off",
+// data-wrap="full" (header and footer span the page, with 24px sides, to line up with a full-width layout).
 //
 // What it does:
 //   1. Loads theme.css and chrome.css from this site, so the colours and fonts always match.
@@ -70,6 +71,7 @@
     var project = script.getAttribute('data-project') || '';
     var projectUrl = script.getAttribute('data-project-url') || '';
     var path = location.pathname;
+    var full = script.getAttribute('data-wrap') === 'full';
 
     if (script.getAttribute('data-header') !== 'off' && !document.querySelector('.dl-header')) {
       var nav = [
@@ -92,6 +94,7 @@
             '</button>' +
           '</div>' +
         '</div>');
+      if (full) header.classList.add('dl-full');
       document.body.insertBefore(header, document.body.firstChild);
       var btn = header.querySelector('.dl-toggle');
       btn.addEventListener('click', function () {
@@ -113,6 +116,7 @@
           '</ul>' +
           '<p class="dl-footer__small">© 2026 Davide Lamagna · Barcelona</p>' +
         '</div>');
+      if (full) footer.classList.add('dl-full');
       document.body.appendChild(footer);
     }
   }

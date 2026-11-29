@@ -9,6 +9,9 @@
 }
 .dl-wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding-inline: 20px; }
 
+/* data-wrap="full" on the script tag: line the bars up with a full-width project layout */
+.dl-full .dl-wrap { max-width: none; padding-inline: 24px; }
+
 /* Header */
 .dl-header {
   position: sticky; top: 0; z-index: 1000;
