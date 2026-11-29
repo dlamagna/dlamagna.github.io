@@ -18,7 +18,18 @@
   var root = document.documentElement;
   var LEGACY_KEYS = ['agentraffic-theme', 'edge-healer-theme', 'margin-theme', 'climbing-theme'];
 
-  function read() { try { return localStorage.getItem('theme'); } catch (e) { return null; } }
+  // The shared "theme" key wins; a choice saved earlier under a project's own key is picked up once.
+  function read() {
+    try {
+      var v = localStorage.getItem('theme');
+      if (v) return v;
+      for (var i = 0; i < LEGACY_KEYS.length; i++) {
+        var l = localStorage.getItem(LEGACY_KEYS[i]);
+        if (l === 'dark') return 'dark';
+      }
+    } catch (e) {}
+    return null;
+  }
   function write(v) { try { localStorage.setItem('theme', v); } catch (e) { /* storage blocked: lasts for this page only */ } }
   function sync(dark) {
     LEGACY_KEYS.forEach(function (k) { try { localStorage.setItem(k, dark ? 'dark' : 'light'); } catch (e) {} });
@@ -29,7 +40,9 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', dark ? '#0d1117' : '#ffffff');
     sync(dark);
-    try { window.dispatchEvent(new CustomEvent('themechange', { detail: { dark: dark } })); } catch (e) {}
+    var theme = dark ? 'dark' : 'light';
+    // detail has both shapes: {dark} for new code, {theme, preference} as the project sites' own scripts expect.
+    try { window.dispatchEvent(new CustomEvent('themechange', { detail: { dark: dark, theme: theme, preference: theme } })); } catch (e) {}
   }
 
   // 1. Stylesheets (added in the head, ahead of the project's own CSS where possible).
