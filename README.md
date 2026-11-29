@@ -11,7 +11,9 @@ Plain HTML, CSS and one small JavaScript file. There is no build step: GitHub Pa
 | `index.html` | The page: hero, About, services and roles are written here directly |
 | `data/projects.json` | **Every project, side venture, job, degree and paper**, plus the headline |
 | `assets/js/main.js` | Renders the sections from `data/projects.json` |
-| `assets/css/site.css` | Styles; light by default, dark when picked with the header toggle |
+| `assets/css/theme.css` | **The shared design tokens** (colours, fonts, radius), light and dark. Every site loads this one file |
+| `assets/css/chrome.css`, `assets/js/chrome.js` | **Shared header, footer and light/dark switch** for the project sites (see "Shared theme") |
+| `assets/css/site.css` | This site's layout; light by default, dark when picked with the header toggle |
 | `assets/img/` | Photo crops, preview image, favicon |
 | `scripts/sync.py` | Copies `data/projects.json` into the static parts of `index.html` (see below) |
 | `scripts/og-image.html` | Template for the social preview image |
@@ -83,11 +85,25 @@ Any entry can carry a `todo` list:
 grep -o 'TODO(Davide)[^>]*' index.html data/projects.json
 ```
 
+## Shared theme (all sites)
+
+`assets/css/theme.css` is the one place where the look is defined. The project sites (`/agentraffic/`, `/kubernetes-edge-healer/`, `/climbing-app/`, `/margin/`, ...) live on this domain and load it from here, so a change to a colour or font reaches all of them once this site is deployed.
+
+To put the shared look on a project site, add one line to the `<head>` of every page, before the project's own stylesheets:
+
+```html
+<script src="https://dlamagna.github.io/assets/js/chrome.js" data-project="Project name"></script>
+```
+
+`chrome.js` loads `theme.css` and `chrome.css`, applies the saved light/dark choice before the first paint (same `theme` key as this page), and adds the shared header (with the light/dark switch) and footer. Optional attributes: `data-project-url`, `data-header="off"`, `data-footer="off"`. In the project's own CSS, map its variable names to the shared ones (`--bg-card: var(--surface)` and so on) rather than redefining colours.
+
+Because the scripts are served from `main` here, merge changes to them carefully: they change every project site at once.
+
 ## Light and dark mode
 
 The site opens in light mode. A button in the header switches to dark, and the browser remembers the choice. To keep the site light only, change `data-theme-toggle="on"` to `"off"` on the `<html>` tag in `index.html`: the button disappears and saved choices are ignored.
 
-The project sites under the same domain (`/agentraffic/`, `/kubernetes-edge-healer/`, `/margin/`) open in whichever theme this site is showing: `main.js` writes it into their own saved-theme keys (`agentraffic-theme`, `edge-healer-theme`, `margin-theme`). This only works on the live site, not on `localhost`. If a project site renames its key, update `PROJECT_THEME_KEYS` in `main.js`.
+The project sites under the same domain (`/agentraffic/`, `/kubernetes-edge-healer/`, `/margin/`) open in whichever theme this site is showing: `main.js` writes it into their own saved-theme keys (`agentraffic-theme`, `edge-healer-theme`, `margin-theme`, `climbing-theme`); sites using `chrome.js` read the shared `theme` key directly. This only works on the live site, not on `localhost`. If a project site renames its key, update `PROJECT_THEME_KEYS` in `main.js`.
 
 ## Change the headline
 

@@ -166,7 +166,7 @@
   // The project sites under dlamagna.github.io (AgenTraffic, Edge-Healer, Margin) each keep their own
   // light/dark choice in localStorage. They share this site's origin, so writing this site's theme
   // under their keys makes them open in the same theme as the page the visitor came from.
-  var PROJECT_THEME_KEYS = ['agentraffic-theme', 'edge-healer-theme', 'margin-theme'];
+  var PROJECT_THEME_KEYS = ['agentraffic-theme', 'edge-healer-theme', 'margin-theme', 'climbing-theme'];
   function shareTheme(dark) {
     PROJECT_THEME_KEYS.forEach(function (k) {
       try { localStorage.setItem(k, dark ? 'dark' : 'light'); } catch (err) { /* storage blocked */ }
