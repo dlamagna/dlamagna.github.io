@@ -1,0 +1,52 @@
+/* Davide Lamagna: shared header and footer for the project sites.
+   Needs theme.css (design tokens). Every class is prefixed "dl-" so it cannot clash with a project's own CSS.
+   Injected by assets/js/chrome.js. */
+
+.dl-header, .dl-footer, .dl-header *, .dl-footer * { box-sizing: border-box; }
+.dl-header, .dl-footer {
+  font-family: var(--font); font-size: 1rem; line-height: 1.6; color: var(--text);
+  letter-spacing: normal; text-transform: none;
+}
+.dl-wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding-inline: 20px; }
+
+/* Header */
+.dl-header {
+  position: sticky; top: 0; z-index: 1000;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(8px); backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.dl-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; flex-wrap: wrap; }
+.dl-header__brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.dl-header__name { font-weight: 700; color: var(--text); text-decoration: none; }
+.dl-header__project { color: var(--muted); font-size: 0.95rem; text-decoration: none; }
+.dl-header__project::before { content: "/"; margin-right: 10px; color: var(--border); }
+.dl-header__end { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.dl-nav { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 0; padding: 0; font-size: 0.95rem; }
+.dl-nav a { color: var(--muted); text-decoration: none; padding: 6px 0; display: inline-block; }
+.dl-nav a:hover, .dl-nav a[aria-current="page"] { color: var(--text); }
+.dl-toggle {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; padding: 0;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer;
+}
+.dl-toggle:hover { border-color: var(--accent); }
+.dl-toggle svg { width: 18px; height: 18px; }
+.dl-toggle .dl-sun { display: none; }
+:root[data-theme="dark"] .dl-toggle .dl-sun { display: block; }
+:root[data-theme="dark"] .dl-toggle .dl-moon { display: none; }
+.dl-header a:focus-visible, .dl-footer a:focus-visible, .dl-toggle:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px;
+}
+
+/* Footer */
+.dl-footer { border-top: 1px solid var(--border); background: var(--surface); margin-top: 64px; padding: 28px 0 32px; }
+.dl-footer__links { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0 0 12px; padding: 0; font-weight: 600; }
+.dl-footer a { color: var(--accent); text-underline-offset: 0.18em; }
+.dl-footer a:hover { color: var(--accent-strong); }
+.dl-footer__small { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 640px) {
+  .dl-header__end { gap: 10px; }
+  .dl-nav { gap: 2px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .dl-header { -webkit-backdrop-filter: none; backdrop-filter: none; } }
