@@ -42,6 +42,13 @@
   outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px;
 }
 
+/* Merged: the shared name and switch live inside the project's own banner */
+.dl-merged .dl-hide { display: none !important; }
+.dl-merged .dl-header__brand { margin-right: auto; }
+.dl-merged .dl-toggle { align-self: center; }
+/* A page title that stays in the banner (playground pages) drops to its own row under the name and links */
+.dl-merged > h1:not(.dl-hide) { order: 5; flex: 1 0 100%; margin: 0; }
+
 /* Footer */
 .dl-footer { border-top: 1px solid var(--border); background: var(--surface); margin-top: 64px; padding: 28px 0 32px; }
 .dl-footer__links { font-family: var(--mono); display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: 0 0 12px; padding: 0; font-weight: 600; }
