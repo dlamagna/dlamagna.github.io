@@ -3,7 +3,10 @@
 // Add ONE line to the <head> of a project page (synchronous, so the saved theme is applied before first paint):
 //   <script src="https://dlamagna.github.io/assets/js/chrome.js" data-project="AgenTraffic"></script>
 // Optional attributes: data-project-url="/agentraffic/", data-header="off", data-footer="off",
-// data-wrap="full" (header and footer span the page, with 24px sides, to line up with a full-width layout).
+// data-wrap="full" (header and footer span the page, with 24px sides, to line up with a full-width layout),
+// data-merge-into="header.site-header, header.header" (CSS selector of the project's own banner: the shared
+// "~/Davide Lamagna / Project" and the dark-mode switch go INTO it, so the page has one banner, not two).
+// The only link to the home page is the name; there are no other home links in the header.
 //
 // What it does:
 //   1. Loads theme.css and chrome.css from this site, so the colours and fonts always match.
@@ -73,42 +76,47 @@
     var path = location.pathname;
     var full = script.getAttribute('data-wrap') === 'full';
 
-    if (script.getAttribute('data-header') !== 'off' && !document.querySelector('.dl-header')) {
-      var nav = [
-        ['Home', ORIGIN + '/'],
-        ['Research', ORIGIN + '/#writing'],
-        ['Work', ORIGIN + '/#work'],
-        ['Contact', ORIGIN + '/#contact']
-      ].map(function (i) { return '<li><a href="' + i[1] + '">' + i[0] + '</a></li>'; }).join('');
-      var header = h('header', { 'class': 'dl-header' },
-        '<div class="dl-wrap dl-header__inner">' +
-          '<div class="dl-header__brand">' +
-            '<a class="dl-header__name" href="' + ORIGIN + '/">Davide Lamagna</a>' +
-            (project ? '<a class="dl-header__project" href="' + (projectUrl || path) + '">' + project + '</a>' : '') +
-          '</div>' +
-          '<div class="dl-header__end">' +
-            '<nav aria-label="Davide Lamagna\'s site"><ul class="dl-nav">' + nav + '</ul></nav>' +
-            '<button class="dl-toggle" type="button" aria-label="Dark mode" aria-pressed="' + dark + '">' +
-              '<svg class="dl-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
-              '<svg class="dl-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' +
-            '</button>' +
-          '</div>' +
-        '</div>');
-      if (full) header.classList.add('dl-full');
-      document.body.insertBefore(header, document.body.firstChild);
-      var btn = header.querySelector('.dl-toggle');
+    if (script.getAttribute('data-header') !== 'off' && !document.querySelector('.dl-header, .dl-merged')) {
+      var brandHtml =
+        '<a class="dl-header__name" href="' + ORIGIN + '/">Davide Lamagna</a>' +
+        (project ? '<a class="dl-header__project" href="' + (projectUrl || path) + '">' + project + '</a>' : '');
+      var btn = h('button', { 'class': 'dl-toggle', type: 'button', 'aria-label': 'Dark mode', 'aria-pressed': String(dark) },
+        '<svg class="dl-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
+        '<svg class="dl-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>');
       btn.addEventListener('click', function () {
         var next = root.getAttribute('data-theme') !== 'dark';
         apply(next); write(next ? 'dark' : 'light');
         btn.setAttribute('aria-pressed', next ? 'true' : 'false');
       });
+      var mergeSel = script.getAttribute('data-merge-into');
+      var host = null;
+      try { host = mergeSel ? document.querySelector(mergeSel) : null; } catch (e) { host = null; }
+      if (host) {
+        // One banner: the project's own, with the shared name and switch inside it.
+        host.classList.add('dl-merged');
+        var brand = h('div', { 'class': 'dl-header__brand' }, brandHtml);
+        host.insertBefore(brand, host.firstChild);
+        Array.prototype.forEach.call(host.children, function (c) {
+          if (c === brand) return;
+          var own = c.classList.contains('brand') ||
+            (/^H1$/.test(c.tagName) && project && c.textContent.trim().toLowerCase() === project.toLowerCase());
+          if (own) c.classList.add('dl-hide');
+        });
+        (host.querySelector('.header-end, .page-links') || host).appendChild(btn);
+      } else {
+        // No project banner on this page: a slim shared bar with just the name and the switch.
+        var header = h('header', { 'class': 'dl-header' },
+          '<div class="dl-wrap dl-header__inner"><div class="dl-header__brand">' + brandHtml + '</div><div class="dl-header__end"></div></div>');
+        header.querySelector('.dl-header__end').appendChild(btn);
+        if (full) header.classList.add('dl-full');
+        document.body.insertBefore(header, document.body.firstChild);
+      }
     }
 
     if (script.getAttribute('data-footer') !== 'off' && !document.querySelector('.dl-footer')) {
       var footer = h('footer', { 'class': 'dl-footer' },
         '<div class="dl-wrap">' +
           '<ul class="dl-footer__links">' +
-            '<li><a href="' + ORIGIN + '/">dlamagna.github.io</a></li>' +
             '<li><a href="mailto:davidelamagna17@gmail.com">Email</a></li>' +
             '<li><a href="https://www.linkedin.com/in/davide-lamagna-6ab91a193">LinkedIn</a></li>' +
             '<li><a href="https://github.com/dlamagna">GitHub</a></li>' +
